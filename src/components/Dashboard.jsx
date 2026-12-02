@@ -2,9 +2,9 @@ import React from 'react'
 import { ChevronLeft, ChevronRight, Plus, Sparkles } from 'lucide-react'
 import { Ring, MacroBar, MacroLine, Empty } from './ui'
 import ProgressCard from './Progress'
-import { Footprints } from 'lucide-react'
+import { Footprints, Flame } from 'lucide-react'
 import { NumField } from './ui'
-import { stepsAdjust, stepBase, num, MEALS, sumTotals, entryTotals, prettyDate, shiftDate, dateKey, r0 } from '../lib/nutrition'
+import { stepsAdjust, exerciseAdjust, stepBase, num, MEALS, sumTotals, entryTotals, prettyDate, shiftDate, dateKey, r0 } from '../lib/nutrition'
 
 function StepsCard({ data, setData, date, adj }) {
   const saved = data.steps?.[date]
@@ -35,9 +35,38 @@ function StepsCard({ data, setData, date, adj }) {
   )
 }
 
+function ExerciseCard({ data, setData, date }) {
+  const saved = data.exercise?.[date]
+  const [v, setV] = React.useState(saved ? String(saved) : '')
+  React.useEffect(() => setV(data.exercise?.[date] ? String(data.exercise[date]) : ''), [date, data.exercise])
+  const save = () =>
+    setData((d) => {
+      const exercise = { ...(d.exercise || {}) }
+      if (num(v) > 0) exercise[date] = Math.round(num(v))
+      else delete exercise[date]
+      return { ...d, exercise }
+    })
+  const add = exerciseAdjust(saved)
+  return (
+    <div className="card space-y-2">
+      <div className="flex items-center gap-2 font-bold"><Flame size={18} className="text-orange-500" /> Ejercicio del día</div>
+      <div className="flex items-end gap-2">
+        <NumField className="flex-1" value={v} onChange={setV} suffix="kcal" placeholder="Calorías quemadas" />
+        <button className="btn-primary" disabled={num(v) === num(saved)} onClick={save}>Guardar</button>
+      </div>
+      <p className="text-xs text-slate-500">
+        {saved
+          ? `Entrenamiento: +${add} kcal en la meta de hoy (cuenta el 70 % de lo que marca el reloj, que suele exagerar).`
+          : 'Pon las calorías activas del entrenamiento y la meta de hoy sube. Si tu reloj ya cuenta las caminatas, pon solo las del ejercicio para no sumarlas doble.'}
+      </p>
+    </div>
+  )
+}
+
 export default function Dashboard({ data, setData, date, setDate, onAdd, onEdit, onAI, onGoProfile }) {
   const { log } = data
-  const adj = stepsAdjust(data.profile, data.steps?.[date])
+  const stepsAdj = stepsAdjust(data.profile, data.steps?.[date])
+  const adj = stepsAdj + exerciseAdjust(data.exercise?.[date])
   const profile = { ...data.profile, calories: data.profile.calories + adj, carbs: Math.max(0, data.profile.carbs + Math.round(adj / 4)) }
   const entries = log[date] || []
   const total = sumTotals(entries)
@@ -73,7 +102,9 @@ export default function Dashboard({ data, setData, date, setDate, onAdd, onEdit,
 
       <ProgressCard data={data} setData={setData} onGoProfile={onGoProfile} />
 
-      <StepsCard data={data} setData={setData} date={date} adj={adj} />
+      <StepsCard data={data} setData={setData} date={date} adj={stepsAdj} />
+
+      <ExerciseCard data={data} setData={setData} date={date} />
 
       {/* Resumen */}
       <div className="card flex items-center gap-4">

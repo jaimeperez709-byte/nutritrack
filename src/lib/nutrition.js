@@ -176,4 +176,10 @@ export function stepsAdjust(profile, steps) {
   const extra = (n - (STEP_BASE[profile.activity] || 8000)) * 0.0005 * kg
   return Math.max(-150, Math.min(800, r0(extra)))
 }
+// Ejercicio: se suma el 70 % de las calorías quemadas (los relojes suelen sobrestimar), hasta 1.500
+export const EXERCISE_FACTOR = 0.7
+export const exerciseAdjust = (kcal) => {
+  const n = num(kcal)
+  return n > 0 ? Math.min(1500, r0(n * EXERCISE_FACTOR)) : 0
+}
 export const stepBase = (profile) => STEP_BASE[profile.activity] || 8000

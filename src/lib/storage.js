@@ -31,7 +31,7 @@ export const emptyProfile = {
   eventDate: '2027-06-05',
 }
 
-const fresh = () => ({ profile: { ...emptyProfile }, foods: seedFoods(), recipes: [], log: {}, weights: [], steps: {}, _t: 0 })
+const fresh = () => ({ profile: { ...emptyProfile }, foods: seedFoods(), recipes: [], log: {}, weights: [], steps: {}, exercise: {}, _t: 0 })
 
 export function loadData() {
   try {
@@ -45,6 +45,7 @@ export function loadData() {
       log: d.log && typeof d.log === 'object' ? d.log : {},
       weights: Array.isArray(d.weights) ? d.weights : [],
       steps: d.steps && typeof d.steps === 'object' ? d.steps : {},
+      exercise: d.exercise && typeof d.exercise === 'object' ? d.exercise : {},
       _t: d._t || 0,
     }
   } catch {
@@ -89,6 +90,7 @@ export async function readBackup(file, current) {
     log: d.log,
     weights: Array.isArray(d.weights) ? d.weights : [],
     steps: d.steps && typeof d.steps === 'object' ? d.steps : {},
+    exercise: d.exercise && typeof d.exercise === 'object' ? d.exercise : {},
   }
 }
 
